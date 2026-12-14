@@ -70,7 +70,9 @@ def test_pod_count(openshift_dyn_client):
 
         if actual_count < expected_count:
             errors.append(
-                f"Expected the namespace '{key}' to contain at least {expected_count} pods but it actually contains {actual_count} pods"
+                f"Expected the namespace '{key}' to contain at least "
+                f"{expected_count} pods but it actually contains "
+                f"{actual_count} pods"
             )
 
     assert not errors, "\n".join(errors)
@@ -179,9 +181,11 @@ def test_gpu_clusterpolicy(openshift_dyn_client):
         item.to_dict() for item in policies[0].instance.spec.daemonsets.tolerations
     ]
 
-    assert (
-        actual_tolerations == expected_tolerations
-    ), f"Expected the ClusterPolicy '{name}' to contain the tolerations '{expected_tolerations}' but it actually contains '{actual_tolerations}'"
+    assert actual_tolerations == expected_tolerations, (
+        f"Expected the ClusterPolicy '{name}' to contain the tolerations "
+        f"'{expected_tolerations}' but it actually contains "
+        f"'{actual_tolerations}'"
+    )
 
 
 @pytest.mark.parametrize(
@@ -208,17 +212,21 @@ def test_gpu_machineset(openshift_dyn_client):
         item.to_dict() for item in gpu_machineset.instance.spec.template.spec.taints
     ]
     expected_taints = [{"effect": "NoSchedule", "key": "odh-notebook", "value": "true"}]
-    assert (
-        actual_taints == expected_taints
-    ), f"Expected GPU MachineSet '{gpu_machineset_name}' to contain the taints '{expected_taints}' but it actually contains '{actual_taints}'"
+    assert actual_taints == expected_taints, (
+        f"Expected GPU MachineSet '{gpu_machineset_name}' to contain the "
+        f"taints '{expected_taints}' but it actually contains "
+        f"'{actual_taints}'"
+    )
 
     actual_labels = [
         item for item in gpu_machineset.instance.spec.template.spec.metadata.labels
     ]
     expected_labels = [("node-role.kubernetes.io/odh-notebook", "")]
-    assert (
-        actual_labels == expected_labels
-    ), f"Expected GPU MachineSet '{gpu_machineset_name}' to contain the labels '{expected_labels}' but it actually contains '{actual_labels}'"
+    assert actual_labels == expected_labels, (
+        f"Expected GPU MachineSet '{gpu_machineset_name}' to contain the "
+        f"labels '{expected_labels}' but it actually contains "
+        f"'{actual_labels}'"
+    )
 
 
 @pytest.mark.parametrize(
