@@ -543,16 +543,13 @@ global:
   hubClusterDomain: hub.example.com
   localClusterDomain: region-one.example.com
 
-clusterGroup:
-  isHubCluster: true
-
 image:
   repository: registry.access.redhat.com/ubi10/httpd-24
   tag: "10.0-1755779646"
   pullPolicy: IfNotPresent
 ```
 
-The `global` and `clusterGroup` stubs provide defaults for development. The `secretStore` and `configdemosecret` sections are chart-specific values used by the ExternalSecret template (see [Consuming Secrets in Charts](#consuming-secrets-in-charts)).
+The `global` stubs provide defaults for development. The `secretStore` and `configdemosecret` sections are chart-specific values used by the ExternalSecret template (see [Consuming Secrets in Charts](#consuming-secrets-in-charts)).
 
 The deployment template uses chart-specific values:
 
