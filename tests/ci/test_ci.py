@@ -1,4 +1,6 @@
+import logging
 import os
+import time
 
 import pytest
 import requests
@@ -8,6 +10,7 @@ from ocp_resources.pod import Pod
 from ocp_resources.resource import Resource
 from ocp_resources.route import Route
 from playwright.sync_api import expect, sync_playwright
+from urllib3.util import Timeout
 from validatedpatterns_tests.interop import components, subscription
 
 
@@ -117,7 +120,29 @@ def test_vllm_inference_service_route(openshift_dyn_client):
         "messages": [{"role": "user", "content": "Reply with a short greeting."}],
         "max_tokens": 20,
     }
-    response = requests.post(completions_url, json=payload, verify=False, timeout=300)
+    # A ready model may still compile GPU kernels on its first request. Retry
+    # transport failures within 3 x 180s plus two 5s pauses (about nine minutes).
+    for attempt in range(1, 4):
+        try:
+            response = requests.post(
+                completions_url,
+                json=payload,
+                verify=False,
+                timeout=Timeout(total=180, connect=10),
+            )
+            break
+        except requests.exceptions.SSLError:
+            raise
+        except (requests.ConnectionError, requests.Timeout) as error:
+            if attempt == 3:
+                raise
+            logging.warning(
+                "Inference attempt %s/3 failed; retrying in 5s while GPU "
+                "kernels compile: %s",
+                attempt,
+                error,
+            )
+            time.sleep(5)
     assert (
         response.status_code == 200
     ), f"Expected a 200 from '{completions_url}' but got {response.status_code}: {response.text}"
