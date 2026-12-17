@@ -15,7 +15,7 @@ def _route_url(openshift_dyn_client, namespace, name):
     routes = [
         route
         for route in Route.get(
-            dyn_client=openshift_dyn_client, namespace=namespace, name=name
+            client=openshift_dyn_client, namespace=namespace, name=name
         )
     ]
 
@@ -64,7 +64,7 @@ def test_pod_count(openshift_dyn_client):
 
     errors = []
     for key in projects.keys():
-        pods = [pod for pod in Pod.get(dyn_client=openshift_dyn_client, namespace=key)]
+        pods = [pod for pod in Pod.get(client=openshift_dyn_client, namespace=key)]
         expected_count = projects[key]
         actual_count = len(pods)
 
@@ -145,7 +145,7 @@ def test_nodefeaturediscovery(openshift_dyn_client):
     nfds = [
         nfd
         for nfd in NodeFeatureDiscovery.get(
-            dyn_client=openshift_dyn_client, namespace=namespace, name=name
+            client=openshift_dyn_client, namespace=namespace, name=name
         )
     ]
 
@@ -172,7 +172,7 @@ def test_gpu_clusterpolicy(openshift_dyn_client):
 
     policies = [
         policy
-        for policy in ClusterPolicy.get(dyn_client=openshift_dyn_client, name=name)
+        for policy in ClusterPolicy.get(client=openshift_dyn_client, name=name)
     ]
 
     assert len(policies) == 1, f"Expected to find the ClusterPolicy '{name}'"
@@ -197,7 +197,7 @@ def test_gpu_machineset(openshift_dyn_client):
     namespace = "openshift-machine-api"
     machinesets = [
         ms
-        for ms in MachineSet.get(dyn_client=openshift_dyn_client, namespace=namespace)
+        for ms in MachineSet.get(client=openshift_dyn_client, namespace=namespace)
     ]
 
     gpu_machinesets = [ms for ms in machinesets if "-gpu-" in ms.instance.metadata.name]
@@ -243,7 +243,7 @@ def test_gpu_node_role_labels_pods(openshift_dyn_client):
         return odh_label in node_labels and worker_label in node_labels
 
     gpu_nodes = [
-        node for node in Node.get(dyn_client=openshift_dyn_client) if is_gpu_node(node)
+        node for node in Node.get(client=openshift_dyn_client) if is_gpu_node(node)
     ]
 
     num_gpu_nodes = len(gpu_nodes)
@@ -255,7 +255,7 @@ def test_gpu_node_role_labels_pods(openshift_dyn_client):
     gpu_node_name = gpu_nodes[0].instance.metadata.name
     nvidia_pods = [
         pod
-        for pod in Pod.get(dyn_client=openshift_dyn_client, namespace=namespace)
+        for pod in Pod.get(client=openshift_dyn_client, namespace=namespace)
         if pod.instance.spec.nodeName == gpu_node_name
         and "nvidia" in pod.instance.metadata.name
     ]
@@ -324,7 +324,7 @@ def test_ragllm_ui(openshift_dyn_client):
             # Check the Grafana LLM ratings dashboard
             gpage = context.new_page()
             gpage.goto(grafana_url)
-            gpage.get_by_role("link", name="Dashboards").click()
+            gpage.get_by_role("link", name="Dashboards", exact=True).click()
             gpage.get_by_role("link", name="llm-monitoring").click()
 
             feedback = gpage.get_by_role("link", name="MODEL FEEDBACK/RATING")

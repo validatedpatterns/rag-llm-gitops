@@ -1,4 +1,4 @@
-apiVersion: datasciencecluster.opendatahub.io/v1
+apiVersion: datasciencecluster.opendatahub.io/v3
 kind: DataScienceCluster
 metadata:
   name: default-dsc
@@ -6,8 +6,6 @@ metadata:
     argocd.argoproj.io/sync-wave: "10"
 spec:
   components:
-    dashboard:
-      managementState: Managed
     workbenches:
       managementState: Managed
     kueue:
